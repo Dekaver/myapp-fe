@@ -1,47 +1,88 @@
 <script>
-  import svelteLogo from './assets/svelte.svg'
-  import viteLogo from '/vite.svg'
-  import Counter from './lib/Counter.svelte'
+  import { onMount } from 'svelte';
+  import { auth } from './lib/stores/auth.js';
+  import { api } from './lib/api.js';
+  import { currentRoute, navigate } from './lib/router.js';
+  import Header from './lib/components/Header.svelte';
+  import Login from './lib/components/Login.svelte';
+  import Dashboard from './lib/components/Dashboard.svelte';
+
+  // Check if user is authenticated on mount
+  onMount(async () => {
+    try {
+      const userData = await api.getCurrentUser();
+      auth.setUser(userData.user);
+      // Redirect to dashboard if user is authenticated and on login page
+      if ($currentRoute === '/') {
+        navigate('/dashboard', true);
+      }
+    } catch (error) {
+      // User is not authenticated, redirect to login
+      auth.setLoading(false);
+      if ($currentRoute !== '/') {
+        navigate('/', true);
+      }
+    }
+  });
+
+  // Reactive component based on route
+  $: Component = getComponentForRoute($currentRoute);
+
+  function getComponentForRoute(path) {
+    if (path === '/dashboard') {
+      return Dashboard;
+    }
+    // Default to Login for all other routes
+    return Login;
+  }
 </script>
 
-<main>
-  <div>
-    <a href="https://vite.dev" target="_blank" rel="noreferrer">
-      <img src={viteLogo} class="logo" alt="Vite Logo" />
-    </a>
-    <a href="https://svelte.dev" target="_blank" rel="noreferrer">
-      <img src={svelteLogo} class="logo svelte" alt="Svelte Logo" />
-    </a>
+{#if $auth.loading}
+  <div class="loading-screen">
+    <div class="spinner"></div>
+    <p>Loading...</p>
   </div>
-  <h1>Vite + Svelte</h1>
+{:else}
+  {#if $auth.user}
+    <Header />
+  {/if}
 
-  <div class="card">
-    <Counter />
-  </div>
-
-  <p>
-    Check out <a href="https://github.com/sveltejs/kit#readme" target="_blank" rel="noreferrer">SvelteKit</a>, the official Svelte app framework powered by Vite!
-  </p>
-
-  <p class="read-the-docs">
-    Click on the Vite and Svelte logos to learn more
-  </p>
-</main>
+  <svelte:component this={Component} />
+{/if}
 
 <style>
-  .logo {
-    height: 6em;
-    padding: 1.5em;
-    will-change: filter;
-    transition: filter 300ms;
+  :global(body) {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: #f9fafb;
   }
-  .logo:hover {
-    filter: drop-shadow(0 0 2em #646cffaa);
+
+  .loading-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
   }
-  .logo.svelte:hover {
-    filter: drop-shadow(0 0 2em #ff3e00aa);
+
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
   }
-  .read-the-docs {
-    color: #888;
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loading-screen p {
+    margin-top: 1rem;
+    font-size: 1.125rem;
   }
 </style>
