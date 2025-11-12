@@ -3,9 +3,10 @@
   import { auth } from './lib/stores/auth.js';
   import { api } from './lib/api.js';
   import { currentRoute, navigate } from './lib/router.js';
-  import Header from './lib/components/Header.svelte';
+  import Layout from './lib/components/Layout.svelte';
   import Login from './lib/components/Login.svelte';
   import Dashboard from './lib/components/Dashboard.svelte';
+  import Home from './lib/components/Home.svelte';
 
   // Check if user is authenticated on mount
   onMount(async () => {
@@ -31,6 +32,10 @@
   function getComponentForRoute(path) {
     if (path === '/dashboard') {
       return Dashboard;
+    } else if (path === '/profile') {
+      return Home;
+    } else if (path === '/settings') {
+      return Home;
     }
     // Default to Login for all other routes
     return Login;
@@ -42,11 +47,11 @@
     <div class="spinner"></div>
     <p>Loading...</p>
   </div>
+{:else if $auth.user}
+  <Layout>
+    <svelte:component this={Component} />
+  </Layout>
 {:else}
-  {#if $auth.user}
-    <Header />
-  {/if}
-
   <svelte:component this={Component} />
 {/if}
 

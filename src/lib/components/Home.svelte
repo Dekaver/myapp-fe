@@ -1,7 +1,7 @@
 <script>
-  import { auth } from '../stores/auth.js';
-  import { api } from '../api.js';
   import { onMount } from 'svelte';
+  import { api } from '../api.js';
+  import { auth } from '../stores/auth.js';
 
   let protectedData = null;
   let loading = false;
@@ -86,9 +86,9 @@
 
 <style>
   .home {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
+    min-height: 100%;
+    padding: 2rem 2rem;
+    background: #f9fafb;
   }
 
   .welcome-section {
@@ -244,6 +244,10 @@
   }
 
   @media (max-width: 768px) {
+    .home {
+      padding: 1rem;
+    }
+
     .profile-info {
       flex-direction: column;
       align-items: center;
@@ -257,6 +261,10 @@
 
     .label {
       min-width: auto;
+    }
+
+    h1 {
+      font-size: 2rem;
     }
   }
 </style>
