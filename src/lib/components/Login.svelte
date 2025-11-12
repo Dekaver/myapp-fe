@@ -8,6 +8,16 @@
   const GOOGLE_CLIENT_ID = '742295254223-u6avp54ljjtk8b7fcvbdisbg65a8eh1e.apps.googleusercontent.com';
 
   let oneTapInitialized = false;
+  let isRegistering = false;
+  let error = '';
+  let loading = false;
+
+  // Form fields
+  let identifier = '';
+  let username = '';
+  let email = '';
+  let name = '';
+  let password = '';
 
   // Handle Google One Tap credential response
   async function handleCredentialResponse(response) {
@@ -38,6 +48,95 @@
     } catch (error) {
       console.error('One Tap sign-in failed:', error);
     }
+  }
+
+  // Handle local login
+  async function handleLogin(event) {
+    event.preventDefault();
+    error = '';
+    loading = true;
+
+    try {
+      const response = await fetch('/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          identifier: identifier.trim(),
+          password: password,
+        })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Login failed');
+      }
+
+      const data = await response.json();
+
+      // Update auth state
+      auth.setUser(data.user);
+
+      // Navigate to dashboard
+      navigate('/dashboard', true);
+    } catch (err) {
+      error = err.message;
+    } finally {
+      loading = false;
+    }
+  }
+
+  // Handle local registration
+  async function handleRegister(event) {
+    event.preventDefault();
+    error = '';
+    loading = true;
+
+    try {
+      const response = await fetch('/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          username: username.trim(),
+          email: email.trim(),
+          name: name.trim(),
+          password: password,
+        })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Registration failed');
+      }
+
+      const data = await response.json();
+
+      // Update auth state
+      auth.setUser(data.user);
+
+      // Navigate to dashboard
+      navigate('/dashboard', true);
+    } catch (err) {
+      error = err.message;
+    } finally {
+      loading = false;
+    }
+  }
+
+  function toggleMode() {
+    isRegistering = !isRegistering;
+    error = '';
+    // Clear form fields
+    identifier = '';
+    username = '';
+    email = '';
+    name = '';
+    password = '';
   }
 
   // Initialize Google One Tap
@@ -85,7 +184,86 @@
 <div class="login-container">
   <div class="login-card">
     <h1>Welcome to MyApp</h1>
-    <p>Please sign in to continue</p>
+    <p>{isRegistering ? 'Create a new account' : 'Please sign in to continue'}</p>
+
+    {#if error}
+      <div class="error-message">{error}</div>
+    {/if}
+
+    {#if !isRegistering}
+      <!-- Login Form -->
+      <form on:submit={handleLogin}>
+        <div class="form-group">
+          <input
+            type="text"
+            bind:value={identifier}
+            placeholder="Username or Email"
+            required
+            disabled={loading}
+          />
+        </div>
+        <div class="form-group">
+          <input
+            type="password"
+            bind:value={password}
+            placeholder="Password"
+            required
+            disabled={loading}
+          />
+        </div>
+        <button type="submit" class="submit-btn" disabled={loading}>
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
+      </form>
+    {:else}
+      <!-- Registration Form -->
+      <form on:submit={handleRegister}>
+        <div class="form-group">
+          <input
+            type="text"
+            bind:value={username}
+            placeholder="Username"
+            required
+            disabled={loading}
+          />
+        </div>
+        <div class="form-group">
+          <input
+            type="email"
+            bind:value={email}
+            placeholder="Email"
+            required
+            disabled={loading}
+          />
+        </div>
+        <div class="form-group">
+          <input
+            type="text"
+            bind:value={name}
+            placeholder="Full Name"
+            required
+            disabled={loading}
+          />
+        </div>
+        <div class="form-group">
+          <input
+            type="password"
+            bind:value={password}
+            placeholder="Password (min 8 characters)"
+            required
+            minlength="8"
+            disabled={loading}
+          />
+        </div>
+        <button type="submit" class="submit-btn" disabled={loading}>
+          {loading ? 'Creating account...' : 'Sign Up'}
+        </button>
+      </form>
+    {/if}
+
+    <div class="divider">
+      <span>OR</span>
+    </div>
 
     <a href={googleLoginUrl} class="google-login-btn">
       <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
@@ -97,9 +275,9 @@
       Sign in with Google
     </a>
 
-    <p class="login-info">
-      You'll be redirected to Google to complete the sign-in process.
-    </p>
+    <button class="toggle-mode-btn" on:click={toggleMode} type="button">
+      {isRegistering ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
+    </button>
   </div>
 </div>
 
@@ -130,13 +308,94 @@
 
   p {
     color: #666;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .error-message {
+    background: #fee;
+    color: #c33;
+    padding: 0.75rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+  }
+
+  form {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+
+  input:disabled {
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    background: #5568d3;
+  }
+
+  .submit-btn:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    margin: 1.5rem 0;
+    color: #aaa;
+    font-size: 0.875rem;
+  }
+
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #ddd;
+  }
+
+  .divider span {
+    padding: 0 1rem;
   }
 
   .google-login-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 12px;
+    width: 100%;
     background: white;
     color: #444;
     padding: 12px 24px;
@@ -148,6 +407,7 @@
     transition: all 0.2s;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
   }
 
   .google-login-btn:hover {
@@ -161,10 +421,18 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 
-  .login-info {
-    font-size: 0.875rem;
-    color: #888;
+  .toggle-mode-btn {
     margin-top: 1.5rem;
-    margin-bottom: 0;
+    background: none;
+    border: none;
+    color: #667eea;
+    font-size: 0.875rem;
+    cursor: pointer;
+    text-decoration: underline;
+    transition: color 0.2s;
+  }
+
+  .toggle-mode-btn:hover {
+    color: #5568d3;
   }
 </style>
