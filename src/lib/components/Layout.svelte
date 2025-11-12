@@ -46,7 +46,7 @@
 
   // Close dropdowns when clicking outside
   function handleClickOutside(event) {
-    if (showUserDropdown && !event.target.closest('.user-menu')) {
+    if (showUserDropdown && !event.target.closest('[data-user-menu]')) {
       showUserDropdown = false;
     }
   }
@@ -61,21 +61,25 @@
 
 <svelte:window on:click={handleClickOutside} />
 
-<div class="layout">
+<div class="flex h-screen overflow-hidden bg-gray-50">
   <!-- Mobile Header -->
-  <header class="mobile-header">
-    <button class="hamburger" on:click={toggleMobileMenu} aria-label="Toggle menu">
-      <span></span>
-      <span></span>
-      <span></span>
+  <header class="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-200 px-4 flex items-center justify-between z-50 md:hidden">
+    <button
+      class="flex flex-col gap-1 p-2"
+      on:click={toggleMobileMenu}
+      aria-label="Toggle menu"
+    >
+      <span class="block w-6 h-0.5 bg-gray-700 transition-all"></span>
+      <span class="block w-6 h-0.5 bg-gray-700 transition-all"></span>
+      <span class="block w-6 h-0.5 bg-gray-700 transition-all"></span>
     </button>
-    <div class="logo">MyApp</div>
+    <h1 class="text-xl font-bold gradient-text">MyApp</h1>
     {#if $auth.user}
-      <div class="mobile-user">
+      <div class="w-10 h-10">
         {#if $auth.user.picture}
-          <img src={$auth.user.picture} alt={$auth.user.name} class="user-avatar" />
+          <img src={$auth.user.picture} alt={$auth.user.name} class="w-10 h-10 rounded-full object-cover" />
         {:else}
-          <div class="user-avatar-placeholder">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-600 to-purple-800 text-white flex items-center justify-center font-semibold text-lg">
             {$auth.user.name.charAt(0).toUpperCase()}
           </div>
         {/if}
@@ -85,44 +89,46 @@
 
   <!-- Mobile Menu Overlay -->
   {#if showMobileMenu}
-    <div class="mobile-overlay" on:click={closeMobileMenu}></div>
-    <nav class="mobile-menu" class:show={showMobileMenu}>
-      <div class="mobile-menu-header">
-        <div class="logo">MyApp</div>
-        <button class="close-btn" on:click={closeMobileMenu}>✕</button>
+    <div class="fixed inset-0 bg-black bg-opacity-50 z-[100] md:hidden" on:click={closeMobileMenu}></div>
+    <nav class="fixed top-0 left-0 bottom-0 w-72 bg-white z-[101] flex flex-col transition-transform duration-300 md:hidden {showMobileMenu ? 'translate-x-0' : '-translate-x-full'}">
+      <div class="flex justify-between items-center p-4 border-b border-gray-200">
+        <h1 class="text-xl font-bold gradient-text">MyApp</h1>
+        <button class="text-2xl text-gray-600 p-2" on:click={closeMobileMenu}>✕</button>
       </div>
 
       {#if $auth.user}
-        <div class="mobile-user-info">
+        <div class="flex gap-4 p-6 border-b border-gray-200 items-center">
           {#if $auth.user.picture}
-            <img src={$auth.user.picture} alt={$auth.user.name} class="profile-pic" />
+            <img src={$auth.user.picture} alt={$auth.user.name} class="w-12 h-12 rounded-full object-cover" />
           {:else}
-            <div class="profile-pic-placeholder">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-r from-purple-600 to-purple-800 text-white flex items-center justify-center font-semibold text-xl">
               {$auth.user.name.charAt(0).toUpperCase()}
             </div>
           {/if}
-          <div class="user-details">
-            <div class="user-name">{$auth.user.name}</div>
-            <div class="user-email">{$auth.user.email}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-gray-900 text-sm truncate">{$auth.user.name}</div>
+            <div class="text-xs text-gray-600 truncate">{$auth.user.email}</div>
           </div>
         </div>
       {/if}
 
-      <div class="menu-items">
+      <div class="flex-1 overflow-y-auto py-2">
         {#each menuItems as item}
           <button
-            class="menu-item"
-            class:active={$currentRoute === item.path}
+            class="w-full flex items-center gap-4 px-6 py-4 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors text-left {$currentRoute === item.path ? 'bg-purple-50 text-purple-700 font-semibold' : ''}"
             on:click={() => navigateTo(item.path)}
           >
-            <span class="menu-icon">{item.icon}</span>
-            <span class="menu-label">{item.label}</span>
+            <span class="text-xl">{item.icon}</span>
+            <span class="text-sm">{item.label}</span>
           </button>
         {/each}
       </div>
 
-      <div class="mobile-menu-footer">
-        <button class="logout-btn" on:click={handleLogout}>
+      <div class="p-4 border-t border-gray-200">
+        <button
+          class="w-full flex items-center gap-3 px-4 py-3 border border-gray-200 rounded-lg text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors"
+          on:click={handleLogout}
+        >
           <span>🚪</span>
           Logout
         </button>
@@ -131,509 +137,68 @@
   {/if}
 
   <!-- Desktop Sidebar -->
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <h1 class="logo">MyApp</h1>
+  <aside class="hidden md:flex md:flex-col w-64 bg-white border-r border-gray-200 h-screen flex-shrink-0">
+    <div class="p-6 border-b border-gray-200">
+      <h1 class="text-2xl font-bold gradient-text">MyApp</h1>
     </div>
 
-    <nav class="sidebar-nav">
+    <nav class="flex-1 overflow-y-auto scrollbar-thin p-2">
       {#each menuItems as item}
         <button
-          class="nav-item"
-          class:active={$currentRoute === item.path}
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors text-left mb-1 {$currentRoute === item.path ? 'bg-purple-50 text-purple-700 font-semibold' : ''}"
           on:click={() => navigateTo(item.path)}
         >
-          <span class="nav-icon">{item.icon}</span>
-          <span class="nav-label">{item.label}</span>
+          <span class="text-xl">{item.icon}</span>
+          <span class="text-sm">{item.label}</span>
         </button>
       {/each}
     </nav>
 
     {#if $auth.user}
-      <div class="sidebar-footer">
-        <div class="user-menu">
-          <button class="user-button" on:click={toggleUserDropdown}>
-            {#if $auth.user.picture}
-              <img src={$auth.user.picture} alt={$auth.user.name} class="user-avatar" />
-            {:else}
-              <div class="user-avatar-placeholder">
-                {$auth.user.name.charAt(0).toUpperCase()}
-              </div>
-            {/if}
-            <div class="user-info">
-              <div class="user-name">{$auth.user.name}</div>
-              <div class="user-email">{$auth.user.email}</div>
-            </div>
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 12 12"
-              fill="currentColor"
-              class="dropdown-arrow"
-              class:rotated={showUserDropdown}
-            >
-              <path d="M6 9L1 4h10z"/>
-            </svg>
-          </button>
-
-          {#if showUserDropdown}
-            <div class="user-dropdown">
-              <button class="dropdown-item" on:click={handleLogout}>
-                <span>🚪</span>
-                Logout
-              </button>
+      <div class="p-4 border-t border-gray-200" data-user-menu>
+        <button
+          class="w-full flex items-center gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 hover:border-gray-300 transition-colors"
+          on:click={toggleUserDropdown}
+        >
+          {#if $auth.user.picture}
+            <img src={$auth.user.picture} alt={$auth.user.name} class="w-10 h-10 rounded-full object-cover" />
+          {:else}
+            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-600 to-purple-800 text-white flex items-center justify-center font-semibold">
+              {$auth.user.name.charAt(0).toUpperCase()}
             </div>
           {/if}
-        </div>
+          <div class="flex-1 min-w-0 text-left">
+            <div class="text-sm font-semibold text-gray-900 truncate">{$auth.user.name}</div>
+            <div class="text-xs text-gray-600 truncate">{$auth.user.email}</div>
+          </div>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            fill="currentColor"
+            class="text-gray-600 transition-transform {showUserDropdown ? 'rotate-180' : ''}"
+          >
+            <path d="M6 9L1 4h10z"/>
+          </svg>
+        </button>
+
+        {#if showUserDropdown}
+          <div class="absolute bottom-20 left-4 right-4 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <button
+              class="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 transition-colors text-left text-sm"
+              on:click={handleLogout}
+            >
+              <span>🚪</span>
+              Logout
+            </button>
+          </div>
+        {/if}
       </div>
     {/if}
   </aside>
 
   <!-- Main Content -->
-  <main class="main-content">
+  <main class="flex-1 overflow-y-auto scrollbar-thin pt-16 md:pt-0">
     <slot></slot>
   </main>
 </div>
-
-<style>
-  :global(html, body) {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .layout {
-    display: flex;
-    height: 100vh;
-    overflow: hidden;
-    background: #f9fafb;
-  }
-
-  /* Mobile Header */
-  .mobile-header {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 60px;
-    background: white;
-    border-bottom: 1px solid #e5e7eb;
-    padding: 0 1rem;
-    align-items: center;
-    justify-content: space-between;
-    z-index: 100;
-  }
-
-  .hamburger {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 8px;
-  }
-
-  .hamburger span {
-    display: block;
-    width: 24px;
-    height: 3px;
-    background: #374151;
-    border-radius: 2px;
-    transition: all 0.3s;
-  }
-
-  .logo {
-    font-size: 1.5rem;
-    font-weight: 700;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .mobile-user {
-    width: 40px;
-    height: 40px;
-  }
-
-  .user-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .user-avatar-placeholder {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: 1.125rem;
-  }
-
-  /* Mobile Menu */
-  .mobile-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 200;
-  }
-
-  .mobile-menu {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 280px;
-    background: white;
-    z-index: 201;
-    flex-direction: column;
-    transform: translateX(-100%);
-    transition: transform 0.3s ease;
-  }
-
-  .mobile-menu.show {
-    transform: translateX(0);
-  }
-
-  .mobile-menu-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  .close-btn {
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    color: #6b7280;
-    padding: 0.5rem;
-  }
-
-  .mobile-user-info {
-    display: flex;
-    gap: 1rem;
-    padding: 1.5rem 1rem;
-    border-bottom: 1px solid #e5e7eb;
-    align-items: center;
-  }
-
-  .profile-pic {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .profile-pic-placeholder {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: 1.5rem;
-  }
-
-  .user-details {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .user-name {
-    font-weight: 600;
-    color: #111827;
-    font-size: 0.9375rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .user-email {
-    font-size: 0.8125rem;
-    color: #6b7280;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .menu-items {
-    flex: 1;
-    overflow-y: auto;
-    padding: 0.5rem 0;
-  }
-
-  .menu-item {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 0.9375rem;
-    color: #6b7280;
-    transition: all 0.2s;
-    text-align: left;
-  }
-
-  .menu-item:hover {
-    background: #f9fafb;
-    color: #111827;
-  }
-
-  .menu-item.active {
-    background: #ede9fe;
-    color: #667eea;
-    font-weight: 600;
-  }
-
-  .menu-icon {
-    font-size: 1.25rem;
-  }
-
-  .mobile-menu-footer {
-    padding: 1rem;
-    border-top: 1px solid #e5e7eb;
-  }
-
-  .logout-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background: none;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    cursor: pointer;
-    font-family: inherit;
-    color: #dc2626;
-    transition: all 0.2s;
-  }
-
-  .logout-btn:hover {
-    background: #fef2f2;
-    border-color: #fecaca;
-  }
-
-  /* Desktop Sidebar */
-  .sidebar {
-    width: 260px;
-    background: white;
-    border-right: 1px solid #e5e7eb;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    flex-shrink: 0;
-  }
-
-  .sidebar-header {
-    padding: 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  .sidebar-header h1 {
-    margin: 0;
-    font-size: 1.75rem;
-  }
-
-  .sidebar-nav {
-    flex: 1;
-    overflow-y: auto;
-    padding: 1rem 0.5rem;
-  }
-
-  .nav-item {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background: none;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 0.9375rem;
-    color: #6b7280;
-    transition: all 0.2s;
-    text-align: left;
-    margin-bottom: 0.25rem;
-  }
-
-  .nav-item:hover {
-    background: #f9fafb;
-    color: #111827;
-  }
-
-  .nav-item.active {
-    background: #ede9fe;
-    color: #667eea;
-    font-weight: 600;
-  }
-
-  .nav-icon {
-    font-size: 1.25rem;
-  }
-
-  .sidebar-footer {
-    padding: 1rem;
-    border-top: 1px solid #e5e7eb;
-  }
-
-  .user-menu {
-    position: relative;
-  }
-
-  .user-button {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
-  }
-
-  .user-button:hover {
-    background: #f3f4f6;
-    border-color: #d1d5db;
-  }
-
-  .user-info {
-    flex: 1;
-    min-width: 0;
-    text-align: left;
-  }
-
-  .user-info .user-name {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #111827;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .user-info .user-email {
-    font-size: 0.75rem;
-    color: #6b7280;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .dropdown-arrow {
-    transition: transform 0.2s;
-    color: #6b7280;
-    flex-shrink: 0;
-  }
-
-  .dropdown-arrow.rotated {
-    transform: rotate(180deg);
-  }
-
-  .user-dropdown {
-    position: absolute;
-    bottom: calc(100% + 0.5rem);
-    left: 0;
-    right: 0;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    animation: dropdown-appear 0.2s ease-out;
-  }
-
-  @keyframes dropdown-appear {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .dropdown-item {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 0.875rem;
-    color: #dc2626;
-    transition: background 0.15s;
-    text-align: left;
-  }
-
-  .dropdown-item:hover {
-    background: #fef2f2;
-  }
-
-  /* Main Content */
-  .main-content {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-
-  /* Mobile Responsive */
-  @media (max-width: 768px) {
-    .mobile-header {
-      display: flex;
-    }
-
-    .mobile-overlay {
-      display: block;
-    }
-
-    .mobile-menu {
-      display: flex;
-    }
-
-    .sidebar {
-      display: none;
-    }
-
-    .main-content {
-      padding-top: 60px;
-    }
-
-    .layout {
-      flex-direction: column;
-    }
-  }
-</style>

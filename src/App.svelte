@@ -43,9 +43,9 @@
 </script>
 
 {#if $auth.loading}
-  <div class="loading-screen">
-    <div class="spinner"></div>
-    <p>Loading...</p>
+  <div class="flex flex-col justify-center items-center min-h-screen bg-gradient-to-br from-purple-600 to-purple-900 text-white">
+    <div class="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+    <p class="mt-4 text-lg">Loading...</p>
   </div>
 {:else if $auth.user}
   <Layout>
@@ -55,39 +55,3 @@
   <svelte:component this={Component} />
 {/if}
 
-<style>
-  :global(body) {
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    background: #f9fafb;
-  }
-
-  .loading-screen {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-  }
-
-  .spinner {
-    width: 50px;
-    height: 50px;
-    border: 4px solid rgba(255, 255, 255, 0.3);
-    border-top-color: white;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-
-  .loading-screen p {
-    margin-top: 1rem;
-    font-size: 1.125rem;
-  }
-</style>
