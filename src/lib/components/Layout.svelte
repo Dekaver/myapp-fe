@@ -129,7 +129,7 @@
         </button>
 
         {#if showNotifications}
-          <div class="absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+          <div class="notification-popup absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden z-50">
             <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
               <h3 class="font-semibold text-gray-900">Notifications</h3>
               {#if unreadCount > 0}
@@ -215,7 +215,7 @@
         </button>
 
         {#if showNotifications}
-          <div class="fixed inset-x-4 top-20 bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 max-w-md mx-auto">
+          <div class="notification-popup fixed inset-x-4 top-20 bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden z-50 max-w-md mx-auto">
             <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
               <h3 class="font-semibold text-gray-900">Notifications</h3>
               {#if unreadCount > 0}
@@ -352,12 +352,14 @@
         </button>
 
         {#if showUserDropdown}
-          <div class="absolute bottom-20 left-4 right-4 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div class="logout-popup absolute bottom-20 left-4 right-4 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden z-50">
             <button
               class="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 transition-colors text-left text-sm"
               on:click={handleLogout}
             >
-              <span>🚪</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
               Logout
             </button>
           </div>
@@ -371,3 +373,61 @@
     <slot></slot>
   </main>
 </div>
+
+<style>
+  .logout-popup {
+    animation: slideUp 0.2s ease-out;
+  }
+
+  .notification-popup {
+    animation: slideDown 0.2s ease-out;
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Custom scrollbar for main content */
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+</style>
